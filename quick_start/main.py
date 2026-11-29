@@ -132,6 +132,6 @@ Parallel:
 Final:
 - Add the results of the first two.
 """)]
-messages = agent.invoke({"messages": messages})
-for m in messages["messages"]:
+response = agent.invoke({"messages": messages})
+for m in response["messages"]:
     m.pretty_print()
