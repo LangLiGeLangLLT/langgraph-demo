@@ -10,9 +10,9 @@ from langgraph.checkpoint.memory import InMemorySaver
 load_dotenv()
 
 model = ChatOpenAI(
-    api_key=os.getenv("DEEPSEEK_API_KEY"),
-    base_url=os.getenv("DEEPSEEK_BASE_URL"),
-    model="deepseek-flash",
+    api_key=os.getenv("ZHIPU_API_KEY"),
+    base_url=os.getenv("ZHIPU_BASE_URL"),
+    model="glm-5.3-flash",
     temperature=0,
 )
 
@@ -58,7 +58,8 @@ Return JSON format.
 
 class Queries(BaseModel):
     queries: list[str] = Field(
-        description="Relevant web search queries for researching the essay topic or requested revisions."
+        default_factory=list,
+        description="Relevant web search queries for researching the essay topic or requested revisions.",
     )
 
 
@@ -75,7 +76,7 @@ def plan_node(state: AgentState):
 
 
 def research_plan_node(state: AgentState):
-    queries: Queries = model.with_structured_output(Queries, method="json_mode").invoke(
+    queries: Queries = model.with_structured_output(Queries).invoke(
         [
             SystemMessage(content=RESEARCH_PLAN_PROMPT),
             HumanMessage(content=state.get("task")),
@@ -114,7 +115,7 @@ def reflection_node(state: AgentState):
 
 
 def research_critique_node(state: AgentState):
-    queries: Queries = model.with_structured_output(Queries, method="json_mode").invoke(
+    queries: Queries = model.with_structured_output(Queries).invoke(
         [
             SystemMessage(content=RESEARCH_CRITIQUE_PROMPT),
             HumanMessage(content=state.get("critique")),
